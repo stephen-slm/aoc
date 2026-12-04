@@ -1,32 +1,41 @@
+use std::collections::HashMap;
+
 use helpers::{ChallengeSolution, Solution};
 
 mod input;
 
+// Maybe there's a faster way to find what they're looking for: identify the
+// three most common IDs in the list. What do you get if you multiply together
+// the three IDs which appear most often
 pub(crate) struct Challenge {}
 
 impl ChallengeSolution for Challenge {
-    fn solve(&self, input: Vec<String>) -> Solution {
+    fn solve(&self, input: Vec<&str>) -> Solution {
         let steps = input::parse(input);
-        let mut floor = 0;
-        let mut first_basement = None;
 
-        for (index, step) in steps.iter().enumerate() {
-            floor += step;
-            if floor == -1 && first_basement.is_none() {
-                first_basement = Some(index + 1);
-            }
+        let mut count_list: HashMap<i32, i32> = HashMap::new();
+
+        // Fixed-size array (type signature is superfluous).
+        for (_index, step) in steps.iter().enumerate() {
+            count_list
+                .entry(step.clone())
+                .and_modify(|m| *m += 1)
+                .or_insert(1);
         }
 
+        let mut count_vec: Vec<(&i32, &i32)> = count_list.iter().collect();
+        count_vec.sort_by(|a, b| b.1.cmp(a.1));
+
+        let result = count_vec[0].0 * count_vec[1].0 * count_vec[2].0;
+
         Solution {
-            part1: floor.to_string(),
-            part2: first_basement
-                .map(|position| position.to_string())
-                .unwrap_or_default(),
+            part1: result.to_string(),
+            part2: String::new(),
         }
     }
 
     fn year(&self) -> i32 {
-        2015
+        2016
     }
 
     fn day(&self) -> i32 {
@@ -43,17 +52,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn counts_floors_and_first_basement_position() {
-        for (input, floor, basement) in [
-            ("(())", "0", ""),
-            ("(((()(", "4", ""),
-            (")", "-1", "1"),
-            ("()())", "-1", "5"),
-            (")))", "-3", "1"),
-        ] {
-            let result = Challenge {}.solve(vec![input.to_string()]);
-            assert_eq!(result.part1, floor, "{input}");
-            assert_eq!(result.part2, basement, "{input}");
+    fn simple() {
+        for (input, floor, basement) in [(vec!["1", "1", "2", "2", "3", "3", "99"], "6", "")] {
+            let result = Challenge {}.solve(input.clone());
+            assert_eq!(result.part1, floor, "{input:?}");
+            assert_eq!(result.part2, basement, "{input:?}");
         }
     }
 }

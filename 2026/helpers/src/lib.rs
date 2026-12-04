@@ -11,7 +11,7 @@ pub struct Solution {
 }
 
 pub trait ChallengeSolution {
-    fn solve(&self, input: Vec<String>) -> Solution;
+    fn solve(&self, input: Vec<&str>) -> Solution;
     fn year(&self) -> i32;
     fn day(&self) -> i32;
     fn example(&self) -> bool;
@@ -39,7 +39,7 @@ pub fn get_lines(path: &Path) -> Vec<String> {
     read_lines(path)
         .unwrap()
         .map(|x| x.unwrap())
-        .collect::<Vec<String>>()
+        .collect()
 }
 
 fn print_example_flag() {

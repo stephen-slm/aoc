@@ -18,5 +18,5 @@ fn main() {
 pub fn solve(challenge: &Box<dyn ChallengeSolution>) {
     let mut setup = helpers::setup(challenge.year(), challenge.day(), challenge.example());
     let lines = helpers::get_lines(&setup.input_file_path);
-    setup.solution = challenge.solve(lines);
+    setup.solution = challenge.solve(lines.iter().map(String::as_str).collect());
 }
