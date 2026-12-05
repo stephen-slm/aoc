@@ -1,3 +1,3 @@
-pub fn parse(_lines: Vec<&str>) -> Vec<i32> {
-    vec![]
+pub fn parse(lines: Vec<&str>) -> Vec<char> {
+    lines.iter().flat_map(|line| line.trim().chars()).collect()
 }
