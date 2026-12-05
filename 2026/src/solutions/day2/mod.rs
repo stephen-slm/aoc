@@ -16,9 +16,7 @@
 //
 // The robot always goes to the very next waypoint of the indicated color.
 
-const PROGRAM: Array<char> = vec!['o', 'b', 'b', 'v', 'b'];
-
-use std::vec;
+const PROGRAM: [char; 5] = ['o', 'b', 'b', 'v', 'b'];
 
 use helpers::{ChallengeSolution, Solution};
 
@@ -26,17 +24,45 @@ mod input;
 
 pub(crate) struct Challenge {}
 
-impl ChallengeSolution for Challenge {
-    fn solve(&self, input: Vec<&str>) -> Solution {
+impl Challenge {
+    fn solution(&self, program: &[char], input: Vec<&str>) -> Solution {
         let lines = input::parse(input);
-        let mut distance: u32 = 0;
+        let mut distance: u32 = 1;
 
-        eprintln!("{:?}", lines);
+        eprintln!("input: {:?}", lines);
+        eprintln!("program: {:?}", program);
+
+        let mut current_input_position: usize = 0;
+        let mut first = true;
+
+        for &step in program {
+            for (index, waypoint) in lines.iter().enumerate().skip(current_input_position) {
+                if first && waypoint.eq(&step) {
+                    first = false;
+                    break;
+                }
+
+                distance = distance + 1;
+
+                if waypoint.eq(&step) {
+                    current_input_position = index;
+                    break;
+                }
+            }
+        }
+
+        eprintln!("{:?}", distance);
 
         Solution {
             part1: "".to_string(),
             part2: "".to_string(),
         }
+    }
+}
+
+impl ChallengeSolution for Challenge {
+    fn solve(&self, input: Vec<&str>) -> Solution {
+        self.solution(&PROGRAM, input)
     }
 
     fn year(&self) -> i32 {
@@ -48,7 +74,7 @@ impl ChallengeSolution for Challenge {
     }
 
     fn example(&self) -> bool {
-        true
+        false
     }
 }
 
@@ -57,5 +83,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn simple() {}
+    fn simple() {
+        for (input, floor, basement) in [(vec!["1", "1", "2", "2", "3", "3", "99"], "6", "594")] {
+                    let result = Challenge {}.solve(input.clone());
+                    assert_eq!(result.part1, floor, "{input:?}");
+                    assert_eq!(result.part2, basement, "{input:?}");
+                }
+    }
 }
