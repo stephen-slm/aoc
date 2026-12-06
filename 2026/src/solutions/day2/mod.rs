@@ -15,10 +15,13 @@
 // The robot starts at a red waypoint.
 //
 // The robot always goes to the very next waypoint of the indicated color.
-
+//
+// So, the program rybryb could be rearranged into rrbbyy, giving a total distance of 32.
+// The program vrvbvg could be rearranged into rvvvbg, a total distance of 33.
 const WAYPOINTS: &str = "roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv";
 
 use helpers::{ChallengeSolution, Solution};
+use std::collections::HashMap;
 
 mod input;
 
@@ -75,7 +78,22 @@ impl Challenge {
 impl ChallengeSolution for Challenge {
     fn solve(&self, input: Vec<&str>) -> Solution {
         let program = input::parse(input);
-        self.solution(&program, vec![WAYPOINTS])
+        let mut counts: HashMap<char, usize> = HashMap::new();
+        for &colour in &program {
+            *counts.entry(colour).or_insert(0) += 1;
+        }
+
+        let rearranged_program: Vec<char> = ['r', 'v', 'b', 'g', 'y', 'o']
+            .into_iter()
+            .flat_map(|colour| {
+                std::iter::repeat_n(colour, counts.get(&colour).copied().unwrap_or(0))
+            })
+            .collect();
+
+        Solution {
+            part1: self.solution(&program, vec![WAYPOINTS]).part1,
+            part2: self.solution(&rearranged_program, vec![WAYPOINTS]).part1,
+        }
     }
 
     fn year(&self) -> i32 {
@@ -124,5 +142,35 @@ mod tests {
     fn missing_waypoint_does_not_loop_forever() {
         let result = Challenge {}.solve(vec!["ox"]);
         assert_eq!(result.part1, "1".to_string(),);
+    }
+
+    fn assert_part_two_distance(program: &str, expected_distance: u32) {
+        let result = Challenge {}.solve(vec![program]);
+
+        assert_eq!(
+            result.part2,
+            expected_distance.to_string(),
+            "program: {program}"
+        );
+    }
+
+    #[test]
+    fn part_two_rybryb_travels_32() {
+        assert_part_two_distance("rybryb", 32);
+    }
+
+    #[test]
+    fn part_two_vrvbvg_travels_33() {
+        assert_part_two_distance("vrvbvg", 33);
+    }
+
+    #[test]
+    fn part_two_groovyyoyo_travels_55() {
+        assert_part_two_distance("groovyyoyo", 55);
+    }
+
+    #[test]
+    fn part_two_repeated_spectrum_travels_103() {
+        assert_part_two_distance("roygbvroygbvroygbv", 103);
     }
 }
