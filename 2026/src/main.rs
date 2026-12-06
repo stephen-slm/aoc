@@ -8,6 +8,7 @@ fn main() {
         Box::new(day1::Challenge {}),
         Box::new(day2::Challenge {}),
         Box::new(day3::Challenge {}),
+        Box::new(day4::Challenge {}),
     ];
 
     // latest
