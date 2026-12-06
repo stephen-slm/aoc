@@ -16,7 +16,7 @@
 //
 // The robot always goes to the very next waypoint of the indicated color.
 
-const PROGRAM: [char; 5] = ['o', 'b', 'b', 'v', 'b'];
+const WAYPOINTS: &str = "roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv";
 
 use helpers::{ChallengeSolution, Solution};
 
@@ -27,34 +27,46 @@ pub(crate) struct Challenge {}
 impl Challenge {
     fn solution(&self, program: &[char], input: Vec<&str>) -> Solution {
         let lines = input::parse(input);
-        let mut distance: u32 = 1;
-
-        eprintln!("input: {:?}", lines);
-        eprintln!("program: {:?}", program);
+        let mut distance: u32 = 0;
 
         let mut current_input_position: usize = 0;
-        let mut first = true;
+
+        let mut missing_characters: Vec<char> = vec![];
 
         for &step in program {
-            for (index, waypoint) in lines.iter().enumerate().skip(current_input_position) {
-                if first && waypoint.eq(&step) {
-                    first = false;
-                    break;
-                }
+            if missing_characters.contains(&step) {
+                continue;
+            }
 
-                distance = distance + 1;
+            let mut additional_distance: u32 = 0;
+
+            for (index, waypoint) in lines
+                .iter()
+                .enumerate()
+                .cycle()
+                .skip(current_input_position + 1)
+            {
+                additional_distance = additional_distance + 1;
 
                 if waypoint.eq(&step) {
                     current_input_position = index;
                     break;
                 }
+
+                // This means that we did not find that character and that
+                // character will never repeat.
+                if index == current_input_position {
+                    additional_distance = 0;
+                    missing_characters.push(step.clone());
+                    break;
+                }
             }
+
+            distance = distance + additional_distance;
         }
 
-        eprintln!("{:?}", distance);
-
         Solution {
-            part1: "".to_string(),
+            part1: distance.to_string(),
             part2: "".to_string(),
         }
     }
@@ -62,7 +74,8 @@ impl Challenge {
 
 impl ChallengeSolution for Challenge {
     fn solve(&self, input: Vec<&str>) -> Solution {
-        self.solution(&PROGRAM, input)
+        let program = input::parse(input);
+        self.solution(&program, vec![WAYPOINTS])
     }
 
     fn year(&self) -> i32 {
@@ -82,12 +95,34 @@ impl ChallengeSolution for Challenge {
 mod tests {
     use super::*;
 
+    fn assert_distance(program: &str, expected_distance: u32) {
+        let result = Challenge {}.solve(vec![program]);
+
+        assert_eq!(
+            result.part1,
+            expected_distance.to_string(),
+            "program: {program}"
+        );
+    }
+
     #[test]
-    fn simple() {
-        for (input, floor, basement) in [(vec!["1", "1", "2", "2", "3", "3", "99"], "6", "594")] {
-                    let result = Challenge {}.solve(input.clone());
-                    assert_eq!(result.part1, floor, "{input:?}");
-                    assert_eq!(result.part2, basement, "{input:?}");
-                }
+    fn forward_program_travels_11() {
+        assert_distance("roygbv", 11);
+    }
+
+    #[test]
+    fn reverse_program_travels_30() {
+        assert_distance("vbgyor", 30);
+    }
+
+    #[test]
+    fn repeated_violet_travels_35() {
+        assert_distance("vvvvvv", 35);
+    }
+
+    #[test]
+    fn missing_waypoint_does_not_loop_forever() {
+        let result = Challenge {}.solve(vec!["ox"]);
+        assert_eq!(result.part1, "1".to_string(),);
     }
 }
