@@ -4,8 +4,11 @@ use solutions::*;
 mod solutions;
 
 fn main() {
-    let days: Vec<Box<dyn ChallengeSolution>> =
-        vec![Box::new(day1::Challenge {}), Box::new(day2::Challenge {})];
+    let days: Vec<Box<dyn ChallengeSolution>> = vec![
+        Box::new(day1::Challenge {}),
+        Box::new(day2::Challenge {}),
+        Box::new(day3::Challenge {}),
+    ];
 
     // latest
     let challenge_number = days.len() - 1;
