@@ -31,7 +31,6 @@ impl ChallengeSolution for Challenge {
         // and then down. We can probably work this out but first just loop the
         // counter until we hit the bounary, count the steps and see if its X
         // up also to form the sqsuare.
-
         let mut total_sqaures = 0;
 
         for (_i, (x, y)) in set.iter().enumerate() {
@@ -46,7 +45,13 @@ impl ChallengeSolution for Challenge {
                 next_x += 1;
                 next_y += 1;
 
-                if set.contains(&(next_x, next_y)) && set.contains(&(next_x, next_y - counter)) {
+                // bottom-right corner
+                // top counter
+                // bottom-left counter
+                if set.contains(&(next_x, next_y))
+                    && set.contains(&(next_x, next_y - counter))
+                    && set.contains(&(next_x - counter, next_y))
+                {
                     total_sqaures += 1
                 }
             }
@@ -67,7 +72,7 @@ impl ChallengeSolution for Challenge {
     }
 
     fn example(&self) -> bool {
-        true
+        false
     }
 }
 
@@ -81,36 +86,72 @@ mod tests {
     }
 
     #[test]
+    // # . . . #
+    // . . . . .
+    // . . . . .
+    // . . . . .
+    // # . . . #
     fn outer_corners_contain_one_square() {
         assert_squares("#...#\n.....\n.....\n.....\n#...#", 1);
     }
 
     #[test]
+    // . # . . #
+    // . . . . .
+    // . . . . .
+    // . # . . #
+    // . . . . .
     fn offset_corners_contain_one_square() {
         assert_squares(".#..#\n.....\n.....\n.#..#\n.....", 1);
     }
 
     #[test]
+    // . . . . .
+    // . . . . .
+    // . # # . .
+    // . # # . .
+    // . . . . .
     fn adjacent_trees_contain_one_square() {
         assert_squares(".....\n.....\n.##..\n.##..\n.....", 1);
     }
 
     #[test]
+    // # . # # #
+    // . # # . #
+    // # # . # #
+    // . # . # .
+    // . # # . #
     fn scattered_trees_contain_one_square() {
         assert_squares("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 1);
     }
 
     #[test]
+    // # . . #
+    // . # # .
+    // . # # .
+    // # . . #
     fn nested_squares_contain_two_squares() {
         assert_squares("#..#\n.##.\n.##.\n#..#", 2);
     }
 
     #[test]
+    // # . . . #
+    // . . . . .
+    // . . # . #
+    // . . . . .
+    // # . # . #
     fn shared_corner_contain_two_squares() {
         assert_squares("#...#\n.....\n..#.#\n.....\n#.#.#", 2);
     }
 
     #[test]
+    // # . . . # . .
+    // . . . . . . .
+    // . . # . . . #
+    // . . . . . . .
+    // # . . . # . .
+    // . . . . . . .
+    // . . # . . . #
     fn rectangular_map_contains_two_squares() {
         assert_squares(
             "#...#..\n.......\n..#...#\n.......\n#...#..\n.......\n..#...#",
@@ -119,16 +160,31 @@ mod tests {
     }
 
     #[test]
+    // . # # . .
+    // . # # . #
+    // . . . . .
+    // # . # # .
+    // . . # # .
     fn scattered_trees_contain_two_squares() {
         assert_squares(".##..\n.##.#\n.....\n#.##.\n..##.", 2);
     }
 
     #[test]
+    // # . # . #
+    // . . . . .
+    // # . # . #
+    // . . . . .
+    // # . # . #
     fn spaced_grid_contains_five_squares() {
         assert_squares("#.#.#\n.....\n#.#.#\n.....\n#.#.#", 5);
     }
 
     #[test]
+    // # # # # #
+    // # # # # #
+    // # # # # #
+    // # # # # #
+    // # # # # #
     fn full_grid_contains_thirty_squares() {
         assert_squares("#####\n#####\n#####\n#####\n#####", 30);
     }
