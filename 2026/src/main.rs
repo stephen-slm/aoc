@@ -13,13 +13,11 @@ fn main() {
         Box::new(day6::Challenge {}),
     ];
 
-    // latest
-    let challenge_number = days.len() - 1;
-
     // selective
     // let challenge_number = 9 - 7;
 
-    solve(&days[challenge_number]);
+    // solve(&days[days.len() - 1]);
+    solve(&days[2]);
 }
 
 pub fn solve(challenge: &Box<dyn ChallengeSolution>) {

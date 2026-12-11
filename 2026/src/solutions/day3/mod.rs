@@ -2,6 +2,8 @@
 // The map contains trees (#) and ground (.). Count grid-aligned squares
 // with trees at all four corners.
 
+use std::collections::HashSet;
+
 use helpers::{ChallengeSolution, Solution};
 
 mod input;
@@ -10,11 +12,48 @@ pub(crate) struct Challenge {}
 
 impl ChallengeSolution for Challenge {
     fn solve(&self, input: Vec<&str>) -> Solution {
-        let _grid = input::parse(input);
+        let grid = input::parse(input);
 
-        // TODO: Implement Part 1.
+        let mut set: HashSet<(usize, usize)> = std::collections::HashSet::new();
+
+        for (y, row) in grid.iter().enumerate() {
+            for (x, cell) in row.iter().enumerate() {
+                // first go and locate all of the tree positions, at this point
+                // then we can go and perform the diagonal walks. Maybe via
+                // a formula.
+                if cell == &'#' {
+                    set.insert((x, y));
+                }
+            }
+        }
+
+        // At this point we know the bounary, we can locate all those diagonal.
+        // and then down. We can probably work this out but first just loop the
+        // counter until we hit the bounary, count the steps and see if its X
+        // up also to form the sqsuare.
+
+        let mut total_sqaures = 0;
+
+        for (_i, (x, y)) in set.iter().enumerate() {
+            let mut counter = 0;
+
+            let mut next_x = x.clone();
+            let mut next_y = y.clone();
+
+            while next_y + 1 < grid.len() && next_x + 1 < grid[0].len() {
+                counter += 1;
+
+                next_x += 1;
+                next_y += 1;
+
+                if set.contains(&(next_x, next_y)) && set.contains(&(next_x, next_y - counter)) {
+                    total_sqaures += 1
+                }
+            }
+        }
+
         Solution {
-            part1: String::new(),
+            part1: total_sqaures.to_string(),
             part2: String::new(),
         }
     }
