@@ -24,12 +24,21 @@ impl ChallengeSolution for Challenge {
 
         // first, split each section into continous sections of `non?` and `?.
         // count the total number of each before we continue.
+        //
+        // Rules
+        //
+        // "??a??" - any single letter is a single group
+        // "????" - any all ? can be a single group.
+        // use only the existing characters to creat the minimum cost.
 
         for (_i, list) in barcodes.iter().enumerate() {
             let mut tracking_list: Vec<Vec<char>> = vec![];
 
             let mut next: Vec<char> = vec![];
             let mut last: Option<char> = None;
+
+            let mut total_question_groups = 0;
+            let mut total_word_groups = 0;
 
             for (_j, barcode_value) in list.iter().enumerate() {
                 if last.is_some_and(|previous| (previous == '?') != (*barcode_value == '?')) {
@@ -39,6 +48,25 @@ impl ChallengeSolution for Challenge {
                 next.push(barcode_value.clone());
                 last = Some(*barcode_value);
             }
+
+            if next.len() != 0 {
+                tracking_list.push(std::mem::take(&mut next));
+            }
+
+            for group in &tracking_list {
+                if group.first() == Some(&'?') {
+                    total_question_groups += 1;
+                } else {
+                    total_word_groups += 1;
+                }
+            }
+
+            if total_word_groups == 1 {
+                total_groups += 1;
+                continue;
+            }
+
+            total_groups += total_question_groups + total_word_groups;
         }
 
         // TODO: Implement Part 1.
