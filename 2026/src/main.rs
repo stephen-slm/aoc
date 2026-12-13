@@ -14,10 +14,9 @@ fn main() {
     ];
 
     // selective
-    // let challenge_number = 9 - 7;
+    let challenge_number = 4;
 
-    // solve(&days[days.len() - 1]);
-    solve(&days[2]);
+    solve(&days[challenge_number-1]);
 }
 
 pub fn solve(challenge: &Box<dyn ChallengeSolution>) {

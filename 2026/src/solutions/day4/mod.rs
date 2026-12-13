@@ -2,19 +2,48 @@
 // Each line is a barcode; ? represents an unknown colour. Find the shortest
 // repeating instructions for each barcode and sum their lengths.
 
+use std::vec;
+
 use helpers::{ChallengeSolution, Solution};
 
 mod input;
 
 pub(crate) struct Challenge {}
 
+// Each line of text in the list represents a single barcode. Barcodes consist
+// of an ordered list of any of six colors:
+// red (r), orange (o), yellow (y), green (g), blue (b), and violet (v).
+//
+// However, none of the barcodes are in good condition, and parts of the
+// barcodes can't be read at all; whenever a color can't be determined, a
+// question mark (?) is given instead.
 impl ChallengeSolution for Challenge {
     fn solve(&self, input: Vec<&str>) -> Solution {
-        let _barcodes = input::parse(input);
+        let barcodes = input::parse(input);
+        let mut total_groups = 0;
+
+        // first, split each section into continous sections of `non?` and `?.
+        // count the total number of each before we continue.
+
+        for (_i, list) in barcodes.iter().enumerate() {
+            let mut tracking_list: Vec<Vec<char>> = vec![];
+
+            let mut next: Vec<char> = vec![];
+            let mut last: Option<char> = None;
+
+            for (_j, barcode_value) in list.iter().enumerate() {
+                if last.is_some_and(|previous| (previous == '?') != (*barcode_value == '?')) {
+                    tracking_list.push(std::mem::take(&mut next));
+                }
+
+                next.push(barcode_value.clone());
+                last = Some(*barcode_value);
+            }
+        }
 
         // TODO: Implement Part 1.
         Solution {
-            part1: String::new(),
+            part1: total_groups.to_string(),
             part2: String::new(),
         }
     }
