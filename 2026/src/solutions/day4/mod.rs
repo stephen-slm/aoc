@@ -53,15 +53,28 @@ impl ChallengeSolution for Challenge {
                 tracking_list.push(std::mem::take(&mut next));
             }
 
+            // if size is only 1, find the most repeating groups from
+            // left to right, ensuring to catch the overlapping case.
+            // [rgb,rgb,rgb,r]gb -> 3 (r, g, b).
+            if tracking_list.len() == 1 && tracking_list.first().unwrap().first() != Some(&'?') {
+                // find most repeating groups
+                continue;
+            }
+
             for group in &tracking_list {
                 if group.first() == Some(&'?') {
                     total_question_groups += 1;
-                } else {
+                    continue;
+                }
+                if group.first() != Some(&'?') {
                     total_word_groups += 1;
+                    continue;
                 }
             }
 
-            if total_word_groups == 1 {
+            // If we have no words or just a single word, then its just going to
+            // be a count of one..
+            if total_word_groups <= 1 {
                 total_groups += 1;
                 continue;
             }
